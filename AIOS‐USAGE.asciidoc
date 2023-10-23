@@ -1,0 +1,249 @@
+= AI Operative System (AIOS) User Documentation
+:icons: font
+
+== Introduction
+
+AIOS is a powerful utility for managing various tasks and interactions with Language Model (LLM) tools.
+
+It provides a set of subcommands that allow you to perform tasks like caching LLM conversations, configuring your personal profile and bot setup, and more.
+
+This documentation will guide you through the use of the `aios` command and its available subcommands.
+
+[IMPORTANT]
+====
+At this point, the aios utility is in alpha development version.
+
+All feedback, comments and suggestions are welcome!!
+====
+
+:toc:
+
+== Prerequisites
+
+=== Python and Git
+
+The alpha.1 version of the aios utility requires at least Python3.8 and Git2.39.
+
+These should be available in your PATH and accessible without special permissions fom command line.
+
+==== For Windows
+
+We recommend downloading the portable versions of both tools:
+
+* https://github.com/winpython/winpython/releases/download/7.0.20230928/Winpython64-3.11.5.0dot.exe[WinPython]
+* https://github.com/git-for-windows/git/releases/download/v2.42.0.windows.2/PortableGit-2.42.0.2-64-bit.7z.exe[PortableGit]
+
+TIP: Make sure to add them to your `PATH` after unzipping!
+
+==== For Linux
+
+Most of Linux distributions come with python installed, but if not, follow the official documentation for your Linux distribution to install it.
+
+Git is commonly available through your OS package management tool.
+
+=== GitHub Account
+
+This is required to enable the remote backup and collaboration options of the aios utility.
+
+If you currently don't have one, you can create a free account at https://github.com
+
+== Installation
+
+* Download the *aios.zip* package from the bottom of this page.
+
+* Unzip it to any location in your file system.
+
+[TIP]
+====
+We suggest unzipping the application close to the root of your drive. But this is not mandatory
+
+In Windows, you can create a `WORKING` or `DATA` folder under the root of any drive (for example C:\).
+
+In Linux, it can be done under your user directory.
+====
+
+* Execute the `install_windows.bat` or `install_linux.sh` according to your OS and follow the instructions on screen.
+
+The installation process will check for python and git to be accessible in the same session you started the installation script.
+
+After checking versions installed, the installation script will offer the option to add AIOS to your PATH.
+
+It's not required, but it would make it easier to run the `aios` utility from anywhere in your machine, otherwise you can run it from
+within the installation folder.
+
+Finally, the process will ask you whether you want to set the remote repositories for AIOS.
+
+The script will guide you through setting them in your GitHub space.
+
+[IMPORTANT]
+====
+These repositories can be private. In fact we encourage you to make them private.
+
+They will contain your profile setup for LLM, bot configuration and links to your own ideation and research conversations.
+====
+
+Once the installation is complete, you should be able to run the `aios` command.
+
+It should display a message indicating that you should enter a subcommand.
+
+== Usage
+
+To use AIOS, open your terminal or command prompt and enter the `aios` command, followed by a subcommand. Each subcommand serves a specific purpose, and you can pass additional options and arguments as needed.
+
+[source,bash]
+----
+aios <subcommand> [options]
+----
+
+=== Subcommands
+
+==== 1. `cache`
+
+The `cache` subcommand allows you to add links of LLM conversations to a global cache or a project-specific cache.
+
+Usage:
+
+[source,bash]
+----
+aios cache LLM_URL [--project PROJECT_NAME] [--tags TAG_1 TAG_2 ...]
+
+# Options:
+
+--project PROJECT_NAME: Specify the project name to store the response in a project-specific cache. If ommitted, the link will be added to the global cache.
+--tags TAG_LIST:        Add meta data to the conversation to help catalogue and organize it.
+----
+
+NOTE: Links are added to an `index.json` file under `var/cache` of your AIOS installation. When defining a project they
+are added under `var/cache/<project_name>`
+
+==== 2. spool
+
+The `spool` subcommand is very similar to `cache` but adds LLM responses to the spool for distribution.
+
+NOTE: Links added to the spool are intended for collaboration with other aios users as we'll see below. Cache links are never shared.
+Spool is saved under `var/spool` in the AIOS installation.
+
+Usage:
+
+[source,bash]
+----
+aios spool LLM_URL [--project PROJECT_NAME] [--tags TAG_1 TAG_2 ...]
+----
+
+==== 3. save
+
+The `save` subcommand commits changes made to different categories of data to the aios remote repository. It creates an automatic commit and push to save the changes.
+
+Usage:
+
+[source,bash]
+----
+aios save CATEGORY
+
+# Options:
+CATEGORY: One of 'cache', 'spool', 'system', or 'all'
+----
+
+Each category covers a specific part of the AIOS data.
+
+NOTE: This executes a `git add`, `git commit` and `git push` of certain directories according to the category selected
+
+==== 4. update
+
+The `update` subcommand pulls shared indexes from configured peers to keep your local library up-to-date.
+
+See `peer` command below for more details.
+
+NOTE: This does a git update of all submodules under `var/lib` and all changes to `bin`, `lib`, `usr`, `var/cache` and `var/spool` folders
+of your local AIOS installation.
+
+Usage:
+
+[source,bash]
+----
+aios update
+----
+
+==== 5. peer
+
+The `peer` subcommand adds a subscription to an aios user to receive updates.
+
+At this point, the user you want to subscribe to should grant you access to their aios-collab repository in GitHub.
+
+This works by letting your aios installation, pull changes from the peer spool to your local aios.
+
+When other users want to access your spool information, you may grant them access to your aios-collab repo and they will add you to their aios instance as a peer.
+
+NOTE: Peers are created as git submodules under `var/lib`. For example, when adding user "greetCupboard", a new submodule
+will be added under `var/lib/greetCupboard`
+
+Usage:
+
+[source,bash]
+----
+aios peer ACTION USERNAME
+
+# Options
+
+ACTION: One of `add` or `delete`
+USERNAME: Github username to subscribe to
+----
+
+=== Examples
+
+To cache an LLM conversation to the global cache:
+
+[source,bash]
+----
+aios cache https://your-llm-url.com/response
+----
+
+To cache an LLM conversation to a project-specific cache, specify the project name using --project:
+
+[source,bash]
+----
+aios cache https://your-llm-url.com/response --project my_project
+----
+
+To add an LLM conversation to the spool for collaboration:
+
+[source,bash]
+----
+aios spool https://your-llm-url.com/response
+----
+
+To save changes made to the cache and spool to the remote repository:
+
+[source,bash]
+----
+aios save cache
+aios save spool
+----
+
+To subscribe to the aios spool of user "woolCurve"
+
+[source,bash]
+----
+aios peer add woolCurve
+----
+
+
+To update your local aios with shared indexes from other users:
+
+[source,bash]
+----
+aios update
+----
+
+
+=== Conclusion
+The aios command and its subcommands empower you to manage your conversations with Language Model tools efficiently. By using these subcommands, you can cache responses, configure team interactions, and keep your repositories up-to-date.
+
+The ultimate goal is for you to explore the capabilities of AIOS to streamline your AI workflows.
+
+For more details on specific subcommands and options, you can use the --help option with any subcommand:
+
+[source,bash]
+----
+aios <subcommand> --help
+----
