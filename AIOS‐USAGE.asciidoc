@@ -49,7 +49,7 @@ If you currently don't have one, you can create a free account at https://github
 
 == Installation
 
-* Download the *aios.zip* package from the bottom of this page.
+* Download the *aios.zip* package from https://github.com/Triton-Studios/Into-The-Mitre-Verse/releases/tag/AIOS-0.0.1-alpha.1[the releases page]
 
 * Unzip it to any location in your file system.
 
